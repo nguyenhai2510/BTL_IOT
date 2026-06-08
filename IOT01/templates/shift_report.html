@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Report | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        sidebar: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Sidebar transition */
+        .sidebar {
+            transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+        }
+
+        .sidebar-collapsed {
+            transform: translateX(-100%);
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar-collapsed {
+                transform: translateX(0);
+                width: 5rem;
+            }
+
+            .sidebar-collapsed .sidebar-text {
+                display: none;
+            }
+
+            .sidebar-collapsed .sidebar-logo-text {
+                display: none;
+            }
+        }
+
+        /* Table row hover animation */
+        .table-row-hover {
+            transition: background-color 0.15s ease;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+    <div class="flex min-h-screen">
+
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 lg:hidden hidden" onclick="toggleSidebar()">
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="sidebar fixed lg:static inset-y-0 left-0 z-50 w-64 bg-sidebar flex flex-col shadow-xl lg:shadow-none">
+            <!-- Logo -->
+            <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-700/50">
+                <div class="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <span class="sidebar-logo-text text-white font-semibold text-lg">ShiftManager</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                <a href="/"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+
+                <a href="/report"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600 text-white transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="sidebar-text">Shift Report</span>
+                </a>
+
+                <a href="/history"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="sidebar-text">History</span>
+                </a>
+
+                <a href="/setting"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+
+                <a href="/users"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span class="sidebar-text">User Management</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="px-3 py-4 border-t border-slate-700/50">
+                <a href="/logout"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition-colors group">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span class="sidebar-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+                <div class="flex items-center justify-between px-4 lg:px-8 py-4">
+                    <div class="flex items-center gap-4">
+                        <!-- Mobile Menu Toggle -->
+                        <button onclick="toggleSidebar()"
+                            class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+                            <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+
+                        <!-- Page Title -->
+                        <div>
+                            <h1 class="text-xl lg:text-2xl font-semibold text-slate-800">Shift Report</h1>
+                            <p class="text-sm text-slate-500 hidden sm:block">View and analyze shift performance data
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Header Actions -->
+                    <div class="flex items-center gap-3">
+                        <!-- Collapse Sidebar (Desktop) -->
+                        <button onclick="toggleSidebarCollapse()"
+                            class="hidden lg:flex p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                            title="Toggle sidebar">
+                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h8m-8 6h16" />
+                            </svg>
+                        </button>
+
+                        <!-- User Avatar -->
+                        <div
+                            class="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">
+                            A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-4 lg:p-8">
+                <div class="max-w-7xl mx-auto space-y-6 animate-fade-in">
+
+                    <!-- Filter Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                                <h2 class="text-base font-semibold text-slate-800">Filter Report</h2>
+                                <p class="text-sm text-slate-500">Select a date to view shift data</p>
+                            </div>
+
+                            <form method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                                <div class="relative">
+                                    <input type="date" name="date" value="{{ selected_date if selected_date else '' }}"
+                                        class="w-full sm:w-auto pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow">
+                                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <button type="submit"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                    </svg>
+                                    Apply Filter
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Data Table Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <!-- Table Header -->
+                        <div class="px-5 py-4 border-b border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-base font-semibold text-slate-800">Shift Data</h2>
+                                    <p class="text-sm text-slate-500">Overview of all shift records</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 8 8">
+                                            <circle cx="4" cy="4" r="3" />
+                                        </svg>
+                                        Live Data
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table Container -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200">
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                            Shift ID
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                            User
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                            Total
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">
+                                            <span class="inline-flex items-center gap-1.5 text-red-600">
+                                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                                Red
+                                            </span>
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">
+                                            <span class="inline-flex items-center gap-1.5 text-green-600">
+                                                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                                Green
+                                            </span>
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">
+                                            <span class="inline-flex items-center gap-1.5 text-blue-600">
+                                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                                Blue
+                                            </span>
+                                        </th>
+                                        <th
+                                            class="sticky top-0 px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">
+                                            <span class="inline-flex items-center gap-1.5 text-yellow-600">
+                                                <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                                Yellow
+                                            </span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    {% if shifts %}
+                                    {% for row in shifts %}
+                                    <tr class="table-row-hover hover:bg-slate-50/80">
+                                        <td class="px-5 py-4 whitespace-nowrap">
+                                            <span
+                                                class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 text-slate-700">
+                                                #{{ row[0] }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap">
+                                            <div class="flex items-center gap-3">
+                                                <div
+                                                    class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center text-slate-600 text-xs font-medium">
+                                                    {{ row[1][:1] if row[1] else '?' }}
+                                                </div>
+                                                <span class="text-sm font-medium text-slate-800">{{ row[1] }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap text-right">
+                                            <span class="text-sm font-semibold text-slate-800">{{ row[2] }}</span>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-1 rounded-md text-xs font-medium bg-red-50 text-red-700">
+                                                {{ row[3] }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700">
+                                                {{ row[4] }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
+                                                {{ row[5] }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                                            <span
+                                                class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-1 rounded-md text-xs font-medium bg-yellow-50 text-yellow-700">
+                                                {{ row[6] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="7" class="px-5 py-16">
+                                            <div class="flex flex-col items-center justify-center text-center">
+                                                <div
+                                                    class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-4">
+                                                    <svg class="w-8 h-8 text-slate-400" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="1.5"
+                                                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                </div>
+                                                <h3 class="text-sm font-medium text-slate-800 mb-1">No data found</h3>
+                                                <p class="text-sm text-slate-500 max-w-xs">
+                                                    There are no shift records for the selected date. Try selecting a
+                                                    different date.
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="border-t border-slate-200 bg-white px-4 lg:px-8 py-4">
+                <p class="text-sm text-slate-500 text-center">
+                    &copy; 2024 ShiftManager. All rights reserved.
+                </p>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (window.innerWidth < 1024) {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+        }
+
+        // Desktop sidebar collapse
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('sidebar-collapsed');
+        }
+
+        // Initialize mobile sidebar as hidden
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+        });
+
+        // Handle resize
+        window.addEventListener('resize', function () {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (window.innerWidth >= 1024) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.add('hidden');
+            } else {
+                if (!overlay.classList.contains('hidden')) {
+                    // Keep sidebar open if overlay is visible
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

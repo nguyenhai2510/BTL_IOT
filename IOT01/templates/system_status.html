@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Status</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #a1a1aa;
+            font-size: 1rem;
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+
+        .nav-bar a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e4e4e7;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-bar a:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-bar a.logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+        }
+
+        /* Status Card */
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Table Wrapper for Mobile Scroll */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        /* Modern Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+        }
+
+        table th {
+            background: rgba(255, 255, 255, 0.03);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #a1a1aa;
+            position: sticky;
+            top: 0;
+        }
+
+        table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.2s ease;
+        }
+
+        table tbody tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        table tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        table tbody tr:nth-child(even):hover {
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        table td:first-child {
+            font-weight: 500;
+            color: #e4e4e7;
+        }
+
+        table td:last-child {
+            color: #a78bfa;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Device Icons */
+        .device-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .device-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(139, 92, 246, 0.15);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            color: #52525b;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem 0.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .nav-bar {
+                justify-content: flex-start;
+                padding: 0.75rem;
+                gap: 0.5rem;
+                border-radius: 12px;
+            }
+
+            .nav-bar a {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            table th,
+            table td {
+                padding: 0.75rem 1rem;
+            }
+
+            .device-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <h1>System Status</h1>
+            <p>Real-time device monitoring</p>
+        </header>
+
+        <!-- Navigation Bar -->
+        <nav class="nav-bar">
+            <a href="/">
+                <span class="nav-icon">🏠</span>
+                Dashboard
+            </a>
+            <a href="/users">
+                <span class="nav-icon">👥</span>
+                User Management
+            </a>
+            <a href="/logout" class="logout">
+                <span class="nav-icon">🚪</span>
+                Logout
+            </a>
+        </nav>
+
+        <!-- Status Table Card -->
+        <div class="status-card">
+            <div class="status-card-header">
+                <h2>Device Status</h2>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <tr>
+                        <th>Device</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="device-label">
+                                <span class="device-icon">📟</span>
+                                ESP32
+                            </div>
+                        </td>
+                        <td>{{ status.esp32 }}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="device-label">
+                                <span class="device-icon">📶</span>
+                                WiFi
+                            </div>
+                        </td>
+                        <td>{{ status.wifi }}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="device-label">
+                                <span class="device-icon">🌐</span>
+                                IP Address
+                            </div>
+                        </td>
+                        <td>{{ status.ip }}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="device-label">
+                                <span class="device-icon">⚙️</span>
+                                Servo 1
+                            </div>
+                        </td>
+                        <td>{{ status.servo1 }}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="device-label">
+                                <span class="device-icon">⚙️</span>
+                                Servo 2
+                            </div>
+                        </td>
+                        <td>{{ status.servo2 }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            System Status Monitor
+        </footer>
+
+    </div>
+
+</body>
+
+</html>
